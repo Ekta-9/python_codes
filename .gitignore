@@ -1,0 +1,9 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# user logins and password hashes
+data/bank.db
+
+# notebook checkpoints
+.ipynb_checkpoints/
