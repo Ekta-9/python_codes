@@ -18,15 +18,16 @@ with open(CSV_PATH, mode="r", encoding="utf-8", newline="") as file:
 
   for row in reader:
     name = row.get("name", "").strip() or "Unknown Student"
+    email = row.get("email", "").strip() or None
     gender = row.get("gender", "").strip() or "Unknown"
 
-    raw_score = row.get("score", "")
+    raw_score = row.get("test_score", "")
     try:
       score = float(raw_score) if raw_score != "" else None
     except ValueError:
       score = None
 
-    student_rows.append((name, gender, score))
+    student_rows.append((name, email, gender, score))
 
 # connecting to SQLite database and store records
 conn = sqlite3.connect(DB_PATH)
@@ -38,6 +39,7 @@ try:
         CREATE TABLE IF NOT EXISTS students (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT,
+            email TEXT UNIQUE,
             gender TEXT,
             score REAL
         )
@@ -45,8 +47,8 @@ try:
 
   cursor.executemany(
       """
-        INSERT INTO students (name, gender, score)
-        VALUES (?, ?, ?)
+        INSERT OR IGNORE INTO students (name, email, gender, score)
+        VALUES (?, ?, ?, ?)
     """,
       student_rows,
   )
@@ -54,7 +56,7 @@ try:
   conn.commit()
 
   print("\n--- Stored Student Records ---")
-  cursor.execute("SELECT id, name, gender, score FROM students LIMIT 10")
+  cursor.execute("SELECT id, name, email, gender, score FROM students LIMIT 10")
   for record in cursor.fetchall():
     print(record)
 
